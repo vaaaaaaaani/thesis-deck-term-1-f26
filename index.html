@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum-Resistant Key Management</title>
+<meta name="claude:search" content="A scrolling, keyboard-driven presentation deck for an honours thesis on public-key registration for ML-DSA-44 post-quantum signatures in a Substrate blockchain. Arrow keys move between full-screen slides with an animated 3D lattice backdrop, hand-drawn whiteboard diagrams that sketch themselves, animated byte charts and an interactive break-even calculator. Like a pitch deck or keynote built as a website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident thesis defence; precise, honest labels on every number.
+   IDEA: a lattice (the maths behind ML-DSA) under a ledger; key slides become a whiteboard sketched live.
+   PICTURE: 3D lattice backdrop that moves per slide; self-drawing marker diagrams; byte bars, dot-fill capacity, live break-even chart.
+   COLOUR and TYPE: near-black + white + mint (proposed) + coral (overhead); paper and marker on sketches. Space Grotesk / Inter / Caveat.
+   LAYOUT: one full-screen slide per snap point, arrow keys and side rail to move, content within 1240px. */
+:root{color-scheme:dark;--bg:#07090c;--ink:#eef1ef;--mute:#9aa39e;--mint:#b8f5d0;--coral:#ff8a78;--line:rgba(255,255,255,.12);--card:rgba(16,20,24,.72);--paper:#f6f4ee;--pk:#1d232b;--pr:#cf3f2c;--pt:#0d8a72}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:52px;letter-spacing:-.02em}
+h3{font-size:23px;letter-spacing:-.01em}
+p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--coral)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bg{position:fixed;inset:0;z-index:0;transition:opacity .9s}
+#bg.dim{opacity:.25}
+#glow{position:fixed;width:600px;height:600px;margin:-300px 0 0 -300px;border-radius:50%;background:radial-gradient(closest-side,rgba(184,245,208,.10),transparent);pointer-events:none;z-index:1;left:50%;top:50%;transition:transform .08s linear}
+#deck{position:relative;z-index:2;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;outline:none;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.slide{position:relative;height:100dvh;overflow:hidden;scroll-snap-align:start}
+.in{position:absolute;left:50%;top:50%;width:calc(1600px / var(--z,1));height:calc(900px / var(--z,1));padding:60px 96px;transform:translate(-50%,-50%) scale(calc(var(--s,1) * var(--z,1)));display:flex;flex-direction:column;justify-content:center}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.pub{color:#9fd3ff;border-color:rgba(159,211,255,.35)}
+.tag.est{color:#ffd58a;border-color:rgba(255,213,138,.35)}
+.tag.ill{color:#e3b8ff;border-color:rgba(227,184,255,.35)}
+.tag.plan{color:var(--mint);border-color:rgba(184,245,208,.35)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.src{font-size:15px;color:var(--mute);margin-top:22px;max-width:80ch}
+[data-r]{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.on [data-r]{opacity:1;transform:none}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.w>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.on .w>span{transform:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(10px)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+
+</style>
+
+<canvas id="bg"></canvas><div id="glow"></div>
+
+<main id="deck" tabindex="0">
+
+<!-- 1 HERO -->
+<style>
+.hero h1{font-size:88px;letter-spacing:-.035em;max-width:18ch;line-height:1}
+.hero .sub{font-size:21px;color:var(--mute);max-width:56ch;margin-top:26px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:72px;align-items:center}
+.who{display:grid;gap:40px;padding-left:44px;border-left:2px solid var(--mint)}
+.who p{font-size:20px;color:var(--mute)}.who b{display:block;font:700 46px/1.1 "Space Grotesk";color:var(--ink);margin-top:6px;white-space:nowrap}
+</style>
+<section class="slide hero" data-cam="0" data-title="Title">
+ <div class="in">
+  <div class="hgrid">
+   <div>
+    <h1 id="ttl">Efficient and Scalable Key Management for Quantum-Resistant Blockchain Systems</h1>
+    <p class="sub" data-r style="--d:.5s">Honours thesis, term 1 proposal. If a wallet uses the same ML-DSA public key many times, is it cheaper to register the key once than to send it with every transaction?</p>
+    <div class="meta" data-r style="--d:.7s"><span class="tag">ML-DSA-44 · FIPS 204</span><span class="tag">Substrate</span><span class="tag">Storage and performance trade-offs</span></div>
+   </div>
+   <div class="who" data-r style="--d:.85s"><p>Presented by<b>Vani</b></p><p>Supervisor<b>Dr. Ajmery Sultana</b></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 THREAT -->
+<style>
+.sq{display:flex;align-items:flex-end;gap:150px;height:300px;margin-top:10px}
+.sq .b{position:relative;border-radius:6px;transform:scale(0);transform-origin:bottom left;transition:transform 1.2s cubic-bezier(.2,.9,.2,1) var(--d,0s)}
+.on .sq .b{transform:none}
+.sq .b span{position:absolute;left:0;top:calc(100% + 10px);font-size:14px;white-space:nowrap;color:var(--mute)}
+.sq .b strong{display:block;color:var(--ink);font:700 18px "Space Grotesk"}
+.scope{margin-top:26px;border-left:3px solid var(--mint);padding:6px 0 6px 16px;max-width:60ch}
+</style>
+<section class="slide" data-cam="1" data-title="The quantum threat">
+ <div class="in grid2" style="align-items:center">
+  <div>
+   <div class="tags" data-r><span class="tag">Background</span></div>
+   <h2 class="split">Quantum computers threaten the signatures that authorise every transaction</h2>
+   <p class="mute" data-r style="--d:.4s;margin-top:22px;max-width:52ch">Shor's algorithm breaks the discrete-log maths behind classical schemes like sr25519 and ECDSA. ML-DSA, standardised by NIST in FIPS 204, is a lattice-based replacement, but its keys and signatures are far larger.</p>
+   <p class="scope" data-r style="--d:.6s">Scope: this work concerns <b>post-quantum transaction authentication</b>, not the security of the entire blockchain (consensus, networking and hashing are separate questions).</p>
+  </div>
+  <div data-r style="--d:.3s">
+   <div class="sq" aria-label="Key plus signature size comparison drawn to area">
+    <div class="b" style="width:16px;height:16px;background:#cfd6d2"><span><strong>96 B</strong>sr25519<br>32 key + 64 sig</span></div>
+    <div class="b" style="--d:.4s;width:min(100%,250px);aspect-ratio:1;background:linear-gradient(135deg,var(--coral),#ffb3a6)"><span><strong>3,732 B</strong>ML-DSA-44<br>1,312 key + 2,420 sig</span></div>
+   </div>
+   <p class="src" style="margin-top:120px">Squares drawn to area. Key and signature sizes from the sr25519 scheme and FIPS 204.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 3 COST -->
+<style>
+.bars{display:grid;gap:26px;margin-top:34px}
+.bar label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:8px}
+.bar label span:last-child{font:700 32px "Space Grotesk";white-space:nowrap}
+.track{height:46px;border-radius:10px;background:rgba(255,255,255,.05);overflow:hidden}
+.fill{height:100%;width:0;border-radius:10px;transition:width 1.6s cubic-bezier(.2,.9,.2,1) var(--d,0s)}
+.on .fill{width:var(--w)}
+.big{font:700 140px/1 "Space Grotesk";letter-spacing:-.04em}
+</style>
+<section class="slide" data-cam="2" data-title="The size cost">
+ <div class="in">
+  <div class="tags" data-r><span class="tag pub">Published finding · not yet reproduced</span></div>
+  <div class="grid2" style="align-items:end">
+   <h2 class="split">Post-quantum signatures make each transaction about 26× bigger</h2>
+   <div data-r style="--d:.3s;text-align:right"><span class="big coral"><span data-count="26.3" data-dec="1">0</span>×</span><p class="mute">3,813 ÷ 145</p></div>
+  </div>
+  <div class="bars">
+   <div class="bar" data-r style="--d:.2s"><label><span>sr25519 transaction</span><span><span data-count="145">0</span> B</span></label><div class="track"><div class="fill" style="--w:3.8%;background:#cfd6d2"></div></div></div>
+   <div class="bar" data-r style="--d:.35s"><label><span>ML-DSA-44 transaction (public key included)</span><span class="coral"><span data-count="3813">0</span> B</span></label><div class="track"><div class="fill" style="--w:100%;--d:.3s;background:linear-gradient(90deg,var(--coral),#ffb3a6)"></div></div></div>
+  </div>
+  <p class="src" data-r style="--d:.6s">Source: <i>Building Quantum-Resilient Blockchains with ML-DSA Digital Signature Integration</i>. The authors note their ML-DSA transactions include the public key and flag key handling as an area for improvement.</p>
+ </div>
+</section>
+
+<!-- 4 CAPACITY -->
+<style>
+.cap{display:grid;grid-template-columns:repeat(2,440px);justify-content:center;gap:60px;margin-top:26px}
+.cap canvas{width:100%;aspect-ratio:36/31;display:block;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.cap h3{display:flex;justify-content:space-between;gap:10px;margin:14px 2px 0;flex-wrap:wrap}
+.cap h3 span:last-child{font-size:38px}
+</style>
+<section class="slide" data-cam="3" data-title="Block capacity">
+ <div class="in">
+  <div class="tags" data-r><span class="tag pub">Published finding</span><span class="tag">Size-based capacity, not sustained throughput</span></div>
+  <h2 class="split">One 3.75 MiB transaction budget fits ~27,000 classical transactions, or ~1,000 post-quantum ones</h2>
+  <div class="cap" data-r style="--d:.3s">
+   <div><canvas id="capA" width="720" height="620"></canvas><h3><span>sr25519</span><span><span data-count="27118">0</span></span></h3></div>
+   <div><canvas id="capB" width="720" height="620"></canvas><h3><span class="coral">ML-DSA-44</span><span class="coral"><span data-count="1031">0</span></span></h3></div>
+  </div>
+  <p class="src" data-r style="--d:.5s">Each box is the same block space. Each little square is one transaction, drawn to its size in bytes. Budget ÷ size only: real throughput also depends on verification time and block weight, which this thesis will measure separately.</p>
+ </div>
+</section>
+
+<!-- 5 PROBLEM -->
+<style>
+.strips{display:grid;gap:9px;margin-top:6px}
+.strip{display:flex;height:34px;border-radius:7px;overflow:hidden;opacity:0;transform:translateX(-40px);transition:all .7s cubic-bezier(.2,.8,.2,1) var(--d)}
+.on .strip{opacity:1;transform:none}
+.strip i{display:block;height:100%}
+.strip .k{flex:1312;background:var(--coral);animation:pulse 2.4s ease-in-out infinite}
+.strip .s{flex:2420;background:#3b4448}.strip .o{flex:81;background:#7c878c}
+@keyframes pulse{50%{filter:brightness(1.35)}}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.costs{display:grid;gap:10px;margin-top:20px}
+.costs div{display:flex;gap:12px;align-items:baseline}
+.costs b{color:var(--mint);font-family:"Space Grotesk"}
+</style>
+<section class="slide" data-cam="4" data-title="The problem">
+ <div class="in grid2" style="align-items:center;gap:48px">
+  <div>
+   <div class="tags" data-r><span class="tag">The problem</span></div>
+   <h2 class="split">The same wallet sends the same 1,312-byte key again and again</h2>
+   <p data-r style="--d:.4s;margin-top:20px">About <b class="coral" style="font:700 26px 'Space Grotesk'"><span data-count="34.4" data-dec="1">0</span>%</b> of each published ML-DSA-44 transaction is the public key. Repeat that across N transactions and it's stored and transmitted N times.</p>
+   <div class="costs" data-r style="--d:.6s">
+    <p class="mute">But a registry has its own costs:</p>
+    <div><b>R</b><span>a registration transaction</span></div>
+    <div><b>D</b><span>persistent blockchain state</span></div>
+    <div><b>L</b><span>a key lookup during every verification</span></div>
+   </div>
+  </div>
+  <div>
+   <div class="strips" id="strips"></div>
+   <div class="legend"><span><i style="background:var(--coral)"></i>public key 1,312 B</span><span><i style="background:#3b4448"></i>signature 2,420 B</span><span><i style="background:#7c878c"></i>everything else ≈ 81 B</span></div>
+   <p class="src">Split derived from the published 3,813 B and FIPS 204 sizes; the exact field layout will be confirmed by inspecting the SCALE encoding.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 6 SKETCH: KEY STORAGE -->
+<style>
+.wb{display:grid;grid-template-columns:900px minmax(0,1fr);gap:40px;align-items:center;margin-top:18px}
+.paper{background:var(--paper);border-radius:6px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 2px 0 rgba(0,0,0,.1);transform:rotate(-.6deg) translateY(30px);opacity:0;transition:all 1s cubic-bezier(.2,.8,.2,1)}
+.on .paper{transform:rotate(-.6deg);opacity:1}
+.paper svg{width:100%;height:auto;display:block}
+.hw{font-family:Caveat,cursive}
+.sk path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
+.on .sk path{stroke-dashoffset:0;transition:stroke-dashoffset var(--t,.6s) ease-out var(--d)}
+.sk text,.sk rect.f{opacity:0}
+.on .sk text,.on .sk rect.f{opacity:1;transition:opacity .5s var(--d)}
+.note{background:#fdf1a6;color:var(--pk);font-family:Caveat,cursive;font-size:28px;line-height:1.2;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.45);transform:rotate(2deg) translateY(30px);opacity:0;transition:all 1s cubic-bezier(.2,.8,.2,1) 1.2s}
+.on .note{transform:rotate(2deg);opacity:1}
+.note .ln{display:flex;justify-content:space-between;gap:10px;opacity:0;transition:opacity .4s var(--d)}
+.on .note .ln{opacity:1}
+.note .ln span:first-child{white-space:nowrap;font-weight:700}
+.note hr{border:0;border-top:2px solid var(--pk);margin:6px 0}
+.note .res{color:var(--pt);font-weight:700;font-size:1.25em}
+.note small{display:block;font:13px/1.4 Inter,sans-serif;color:#5c5a45;margin-top:12px}
+
+</style>
+<section class="slide" data-cam="5" data-bg="dim" data-title="Key storage, sketched">
+ <div class="in">
+  <div class="tags" data-r><span class="tag est">Preliminary design · not yet implemented</span><span class="tag ill">Illustrative calculation</span></div>
+  <h2 class="split">Register the key once, then point to it</h2>
+  <div class="wb">
+   <div class="paper"><svg class="sk" id="sk1" viewBox="0 0 1060 730" role="img" aria-label="Hand-drawn diagram: baseline transactions each repeat the full public key; proposed design stores the key in a registry and later transactions carry a key ID plus their own signature"></svg></div>
+   <div class="note">
+    <div class="ln" style="--d:1.6s"><span>3,813 B</span><span>published tx</span></div>
+    <div class="ln" style="--d:2s"><span>− 1,312 B</span><span>public key</span></div>
+    <div class="ln" style="--d:2.4s"><span>+ 32 B</span><span>key ID*</span></div>
+    <hr>
+    <div class="ln res" style="--d:2.9s"><span>≈ 2,533 B</span><span>estimate</span></div>
+    <div class="ln res" style="--d:3.3s"><span>saves ≈ 1,280 B</span></div>
+    <div class="ln" style="--d:3.3s"><span></span><span>per later tx</span></div>
+    <small>*A 32-byte reference is a design assumption; other encoding fields assumed unchanged. Registration (R) and registry state (D) still have to be measured before claiming any total saving.</small>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 SKETCH: PROCESS -->
+<section class="slide" data-cam="6" data-bg="dim" data-title="Key storage process">
+ <div class="in">
+  <div class="tags" data-r><span class="tag est">Proposed design choices · finalised after the baseline audit</span></div>
+  <h2 class="split">How a registered key is stored, used and checked</h2>
+  <div class="paper" style="margin-top:22px;width:1280px;align-self:center;transform:rotate(.4deg)"><svg class="sk" id="sk2" viewBox="0 0 1200 560" role="img" aria-label="Hand-drawn flow: register, transact, look up, verify, execute; with rejection for unknown key ID, wrong account binding, invalid signature or replayed nonce"></svg></div>
+ </div>
+</section>
+
+<!-- 8 BREAK-EVEN -->
+<style>
+.be{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:26px;margin-top:22px}
+.ctl{display:grid;gap:18px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:18px}
+.ctl label b{font-family:"Space Grotesk";white-space:nowrap}
+.ctl input{width:100%;height:30px;accent-color:var(--mint)}
+.res{font:700 64px/1 "Space Grotesk";color:var(--mint);letter-spacing:-.03em}
+.formula{font:500 20px "Space Grotesk";margin:16px 0 4px;padding:12px 14px;border-radius:12px;background:rgba(184,245,208,.07);border:1px solid rgba(184,245,208,.2)}
+.fig{position:relative;min-height:330px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+</style>
+<section class="slide" data-cam="7" data-title="Break-even model">
+ <div class="in">
+  <div class="tags" data-r><span class="tag ill">Illustrative model · R and D are placeholders until measured</span></div>
+  <h2 class="split">Registration pays off only after enough reuse</h2>
+  <div class="be">
+   <div class="card" data-r style="--d:.3s">
+    <p class="mute" style="font-size:18px">Break-even for one key</p>
+    <div class="res" id="beN">N ≥ 5</div>
+    <div class="formula">N × (T₀ − T₁) &gt; R + D</div>
+    <p class="mute" style="font-size:17px;margin-bottom:18px" id="beTxt"></p>
+    <div class="ctl">
+     <div><label for="iRef"><span>Key reference size</span><b id="vRef"></b></label><input id="iRef" type="range" min="8" max="64" step="4" value="32"></div>
+     <div><label for="iR"><span>R · registration tx (assumed)</span><b id="vR"></b></label><input id="iR" type="range" min="1500" max="8000" step="50" value="3813"></div>
+     <div><label for="iD"><span>D · added registry state (assumed)</span><b id="vD"></b></label><input id="iD" type="range" min="0" max="5000" step="50" value="1400"></div>
+    </div>
+   </div>
+   <div class="card" data-r style="--d:.45s"><div class="fig" id="beFig"><svg id="beSvg"></svg></div></div>
+  </div>
+  <p class="src">T₀ = 3,813 B (published). T₁ = T₀ − 1,312 + reference. Default R assumes registration costs about one full baseline transaction; default D assumes the stored key plus some overhead. Counts ledger and current-state bytes only, not database overhead.</p>
+ </div>
+</section>
+
+<!-- 9 RQ -->
+<style>
+.rq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:30px}
+.rq .card{padding:30px}
+.rq .n{font:700 64px/1 "Space Grotesk";color:var(--mint);opacity:.9}
+.rq p{font-size:22px;margin-top:16px}
+
+</style>
+<section class="slide" data-cam="8" data-title="Research questions">
+ <div class="in">
+  <div class="tags" data-r><span class="tag">Research questions</span></div>
+  <h2 class="split">Two questions this thesis will answer with measurements</h2>
+  <div class="rq">
+   <div class="card" data-r style="--d:.3s"><div class="n">RQ1</div><p>Under what transaction-frequency conditions does public-key registration reduce overall storage compared with including the full key in every transaction?</p></div>
+   <div class="card" data-r style="--d:.45s"><div class="n">RQ2</div><p>How does retrieving registered public keys affect verification cost, block capacity and blockchain performance as the registry grows?</p></div>
+  </div>
+  <p class="src" data-r style="--d:.6s">"Transaction frequency" means the number of transactions using a registered key over the evaluation period, not transactions per second.</p>
+ </div>
+</section>
+
+<!-- 10 RELATED -->
+<style>
+.rel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.rel .card h3{margin:10px 0}
+.rel .card p{font-size:15px;color:var(--mute)}
+.rel .me{border-color:rgba(184,245,208,.45);background:rgba(184,245,208,.06)}
+
+</style>
+<section class="slide" data-cam="9" data-title="Related work">
+ <div class="in">
+  <div class="tags" data-r><span class="tag">Related work and contribution</span></div>
+  <h2 class="split">Key reuse isn't new. Measuring when it pays off is the contribution</h2>
+  <div class="rel">
+   <div class="card" data-r style="--d:.25s"><span class="tag pub">Starting paper</span><h3>ML-DSA in Substrate</h3><p>Integrates ML-DSA into a Substrate chain and reports transaction sizes and capacity. Includes the public key in each transaction and names key handling as future work.</p></div>
+   <div class="card" data-r style="--d:.4s"><span class="tag pub">Prior work</span><h3>Dilithium-Prime key storage</h3><p>Already reuses public keys through special Pubkey-type UTXOs, and explores private-key seed storage (out of scope here).</p></div>
+   <div class="card me" data-r style="--d:.55s"><span class="tag plan">This thesis</span><h3>A controlled evaluation</h3><p>ML-DSA-44 in an account-based Substrate runtime: reuse frequency, registration overhead, incremental state and lookup cost, against an identical baseline.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 EXPERIMENTS -->
+<style>
+.exp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:22px;margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:15px}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.mg div{padding:14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.mg b{font-family:"Space Grotesk";color:var(--mint);display:block;margin-bottom:4px}
+.mg span{font-size:14px;color:var(--mute)}
+
+</style>
+<section class="slide" data-cam="10" data-title="Experiment plan">
+ <div class="in">
+  <div class="tags" data-r><span class="tag plan">Planned for term 2 · no results yet</span></div>
+  <h2 class="split">Same workloads, two designs, one variable at a time</h2>
+  <div class="exp">
+   <div class="card" data-r style="--d:.3s"><h3>Vary</h3><div class="chips"><span class="chip">Transactions per key</span><span class="chip">Number of registered keys</span><span class="chip">Uniform vs concentrated activity</span><span class="chip">Warm cache vs cold start</span><span class="chip">Offered load</span></div></div>
+   <div class="card" data-r style="--d:.45s"><h3>Measure</h3><div class="mg">
+    <div><b>Size</b><span>Encoded transaction size, registration overhead</span></div>
+    <div><b>Storage</b><span>Ledger growth, incremental state, physical database growth</span></div>
+    <div><b>Time</b><span>Lookup and verification latency, runtime weight, block processing time</span></div>
+    <div><b>Capacity</b><span>Transactions per block, sustained throughput, finality</span></div>
+   </div></div>
+  </div>
+  <p class="src" data-r style="--d:.6s">Size-based capacity (budget ÷ bytes) and sustained throughput (measured under load) will be reported separately.</p>
+ </div>
+</section>
+
+<!-- 12 OPEN QUESTIONS -->
+<style>
+.oq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px}
+.oq .card{padding:18px 20px}
+.oq h3{font-size:19px;margin-bottom:6px}
+.oq p{font-size:15px;color:var(--mute)}
+
+</style>
+<section class="slide" data-cam="11" data-title="Open questions">
+ <div class="in">
+  <div class="tags" data-r><span class="tag">Risks and open questions</span></div>
+  <h2 class="split">What could change the answer</h2>
+  <div class="oq">
+   <div class="card" data-r style="--d:.2s"><h3>Is a separate key ID even needed?</h3><p>A signed extrinsic already names its sender. If the registry is keyed by account, the reference may add few or no bytes. The baseline audit decides.</p></div>
+   <div class="card" data-r style="--d:.3s"><h3>State bytes aren't ledger bytes</h3><p>Current state is kept by every full node and costs more per byte than history. D must be measured on its own, not just added to R.</p></div>
+   <div class="card" data-r style="--d:.4s"><h3>Lookup at scale</h3><p>A storage read adds weight. Whether it matters next to ML-DSA verification, especially cold and with a large registry, is an open measurement.</p></div>
+   <div class="card" data-r style="--d:.5s"><h3>Single-use wallets</h3><p>If most keys sign only once or twice, registration loses. The workload's reuse distribution may matter more than the per-transaction saving.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 ROADMAP -->
+<style>
+.tl{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:40px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
+.tl .p{position:absolute;left:0;top:9px;height:2px;width:0;background:var(--mint);transition:width 2s ease .3s}
+.on .tl .p{width:50%}
+.st{position:relative;padding-top:34px;font-size:15px}
+.st::before{content:"";position:absolute;top:2px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.st.now::before{border-color:var(--mint);background:var(--mint);box-shadow:0 0 0 6px rgba(184,245,208,.15)}
+.st b{display:block;font-family:"Space Grotesk";margin-bottom:4px}
+.st span{color:var(--mute)}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:26px}
+
+</style>
+<section class="slide" data-cam="12" data-title="Roadmap">
+ <div class="in">
+  <div class="tags" data-r><span class="tag">Roadmap</span></div>
+  <h2 class="split">Term 1 frames the problem. Term 2 builds and measures it</h2>
+  <div class="terms" data-r style="--d:.2s">
+   <div class="card"><h3 class="mint">Term 1 · now</h3><p class="mute" style="margin-top:8px">Problem, literature evidence, proposed design, experimental plan.</p></div>
+   <div class="card"><h3>Term 2</h3><p class="mute" style="margin-top:8px">Implementation of both designs and the full evaluation.</p></div>
+  </div>
+  <div class="tl" data-r style="--d:.35s"><div class="p"></div>
+   <div class="st now"><b>Run baseline</b><span>The authors' Substrate implementation</span></div>
+   <div class="st now"><b>Reproduce</b><span>One ML-DSA-44 transaction</span></div>
+   <div class="st now"><b>Inspect SCALE</b><span>Locate key and signature fields</span></div>
+   <div class="st"><b>Finalise design</b><span>Reference format, account binding</span></div>
+   <div class="st"><b>Implement</b><span>Registry plus verification path</span></div>
+   <div class="st"><b>Evaluate</b><span>Identical workloads, both designs</span></div>
+  </div>
+  <p class="src">First three steps are immediate next actions. Implementation starting point: <a href="https://github.com/singhraman84" style="color:var(--mint)">github.com/singhraman84</a></p>
+ </div>
+</section>
+
+<!-- 14 CLOSE -->
+<section class="slide hero" data-cam="13" data-title="Questions">
+ <div class="in" style="text-align:center">
+  <h2 class="split" style="font-size:84px;max-width:16ch;margin:0 auto">When does registering a key pay for itself?</h2>
+  <p class="sub" data-r style="--d:.5s;margin:26px auto 0">That's what term 2 will measure: bytes saved per transaction against registration, state and lookup costs.</p>
+  <p data-r style="--d:.8s;margin-top:40px;font:700 28px 'Space Grotesk'" class="mint">Thank you · Questions?</p>
+  <p data-r style="--d:1s;margin-top:14px" class="mute">Vani · Supervisor: Dr. Ajmery Sultana</p>
+ </div>
+</section>
+</main>
+
+<style>
+#rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:4px}
+#rail button{width:24px;height:24px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+#rail button::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--mute);opacity:.5;transition:all .3s}
+#rail button.a::after{background:var(--mint);opacity:1;height:18px;border-radius:4px}
+#rail button:focus-visible{outline:2px solid var(--mint)}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--mint);z-index:6;transition:width .5s}
+
+</style>
+<div id="prog"></div>
+<nav id="rail" aria-label="Slides"></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const deck=document.getElementById('deck');
+const slides=[...document.querySelectorAll('.slide')];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0;
+
+// split headings into words
+for(const h of document.querySelectorAll('.split')){
+ const words=h.textContent.trim().split(/\s+/);
+ h.innerHTML=words.map((w,i)=>`<span class="w"><span style="transition-delay:${(i*0.045).toFixed(3)}s">${w}</span></span>`).join(' ');
+}
+
+// nav
+const rail=document.getElementById('rail');
+rail.innerHTML=slides.map((s,i)=>`<button aria-label="${s.dataset.title}" title="${s.dataset.title}" data-i="${i}"></button>`).join('');
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:RM?'auto':'smooth'})};
+const fit=()=>document.documentElement.style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900));
+fit();addEventListener('resize',fit);
+// grow each slide's content until it fills the 16:9 frame
+const fits=(e,z)=>{const W=1600/z-192,H=900/z-120;let t=1e9,b=-1e9,w=0;
+ for(const c of e.children){const cs=getComputedStyle(c);t=Math.min(t,c.offsetTop-parseFloat(cs.marginTop));b=Math.max(b,c.offsetTop+c.offsetHeight+parseFloat(cs.marginBottom));w=Math.max(w,c.offsetWidth,c.scrollWidth)}
+ return b-t<=H-4&&w<=W+1};
+const zoomAll=()=>{for(const e of document.querySelectorAll('.in')){let lo=1,hi=1.45;
+ for(let k=0;k<8;k++){const m=(lo+hi)/2;e.style.setProperty('--z',m);if(fits(e,m))lo=m;else hi=m}
+ e.style.setProperty('--z',lo.toFixed(3))}};
+zoomAll();if(document.fonts)document.fonts.ready.then(zoomAll);
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;
+ const k=e.key;
+ if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+ else if(k==='Home'){e.preventDefault();go(0)}
+ else if(k==='End'){e.preventDefault();go(slides.length-1)}
+ else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
+});
+deck.focus({preventScroll:true});
+addEventListener('pointerdown',()=>deck.focus({preventScroll:true}));
+
+// counters
+const fmt=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function count(s){
+ for(const el of s.querySelectorAll('[data-count]')){
+  const to=+el.dataset.count,d=+(el.dataset.dec||0),t0=performance.now(),dur=RM?0:1600;
+  const step=t=>{const p=dur?Math.min(1,(t-t0)/dur):1,e=1-Math.pow(1-p,4);el.textContent=fmt(to*e,d);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+ }
+}
+
+// scramble title
+const ttl=document.getElementById('ttl'),ttlTxt=ttl.textContent;
+function scramble(){
+ if(RM)return;
+ const chars='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=<>',t0=performance.now();
+ const step=t=>{const p=(t-t0)/1400;let out='';
+  for(let i=0;i<ttlTxt.length;i++){const c=ttlTxt[i];out+=(c===' '||i/ttlTxt.length<p)?c:chars[(Math.random()*chars.length)|0]}
+  ttl.textContent=out;if(p<1)requestAnimationFrame(step);else ttl.textContent=ttlTxt};
+ requestAnimationFrame(step);
+}
+
+// strips on problem slide
+document.getElementById('strips').innerHTML=Array.from({length:7},(_,i)=>`<div class="strip" style="--d:${(0.3+i*0.12).toFixed(2)}s"><i class="k"></i><i class="s"></i><i class="o"></i></div>`).join('');
+
+// capacity canvases
+function capDraw(id,n,bytes,color,delay){
+ const c=document.getElementById(id),x=c.getContext('2d'),W=c.width,H=c.height;
+ const k=(W*H)/3932160,side=Math.sqrt(bytes*k),cols=Math.floor(W/side);
+ x.clearRect(0,0,W,H);let i=0,t0=0;const tok=c.tok=(c.tok||0)+1;
+ const gap=side>6?2:0.5;
+ const step=t=>{if(c.tok!==tok)return;t0=t0||t;const goal=Math.min(n,Math.ceil(n*(t-t0)/1500));x.fillStyle=color;
+  for(;i<goal;i++){const cx=(i%cols)*side,cy=Math.floor(i/cols)*side;x.fillRect(cx,cy,side-gap,side-gap)}
+  if(i<n)requestAnimationFrame(step)};
+ if(RM){for(;i<n;i++){x.fillStyle=color;x.fillRect((i%cols)*side,Math.floor(i/cols)*side,side-gap,side-gap)}}
+ else setTimeout(()=>requestAnimationFrame(step),delay);
+}
+
+// hand-drawn sketch helper
+function Sk(seed){
+ let s=seed;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const j=r=>(rnd()-.5)*r;const out=[];let d=0.2;
+ const col={ink:'var(--pk)',red:'var(--pr)',teal:'var(--pt)',grey:'#6b7177'};
+ const line=(x1,y1,x2,y2,r=3)=>`M${(x1+j(r)).toFixed(1)},${(y1+j(r)).toFixed(1)} Q${((x1+x2)/2+j(r*1.6)).toFixed(1)},${((y1+y2)/2+j(r*1.6)).toFixed(1)} ${(x2+j(r)).toFixed(1)},${(y2+j(r)).toFixed(1)}`;
+ const path=(dd,c,w=2.6,t=.5,extra='')=>{out.push(`<path d="${dd}" stroke="${col[c]}" stroke-width="${w}" style="--d:${d.toFixed(2)}s;--t:${t}s" ${extra}/>`)};
+ return{
+  out,step(v){d+=v},
+  rect(x,y,w,h,c='ink',o={}){
+   if(o.fill)out.push(`<rect class="f" x="${x+3}" y="${y+3}" width="${w-4}" height="${h-4}" fill="${o.fill}" style="--d:${d.toFixed(2)}s" transform="rotate(${j(.6).toFixed(2)} ${x} ${y})"/>`);
+   for(let p=0;p<2;p++){path([line(x,y,x+w,y),line(x+w,y,x+w,y+h),line(x+w,y+h,x,y+h),line(x,y+h,x,y)].join(' '),c,p?1.6:2.6,.55)}
+   if(o.hatch){const hs=[];for(let t=14;t<w+h;t+=16){const a=t<=w?[x+t,y]:[x+w,y+t-w],b=t<=h?[x,y+t]:[x+t-h,y+h];hs.push(line(a[0],a[1],b[0],b[1],1.5))}path(hs.join(' '),c,1.2,.7,'opacity=".35"')}
+   d+=0.12;
+  },
+  loop(cx,cy,rx,ry,c='red'){let p='';const n=48;for(let i=0;i<=n+5;i++){const a=i/n*Math.PI*2-.4,ca=Math.cos(a),sa=Math.sin(a),k=1+j(.04);
+    const X=cx+rx*k*Math.sign(ca)*Math.pow(Math.abs(ca),.55),Y=cy+ry*k*Math.sign(sa)*Math.pow(Math.abs(sa),.55);p+=(i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1)}
+   path(p,c,3.2,1.1);d+=0.3},
+  arrow(x1,y1,x2,y2,c='ink'){const a=Math.atan2(y2-y1,x2-x1),L=14;
+   path(line(x1,y1,x2,y2,2)+' '+line(x2,y2,x2-L*Math.cos(a-.45),y2-L*Math.sin(a-.45),1)+' '+line(x2,y2,x2-L*Math.cos(a+.45),y2-L*Math.sin(a+.45),1),c,2.4,.4);d+=0.08},
+  seg(x1,y1,x2,y2,c='ink'){path(line(x1,y1,x2,y2,2),c,2.4,.35);d+=0.05},
+  text(x,y,t,size=24,c='ink',o={}){out.push(`<text class="hw" x="${x}" y="${y}" font-size="${size}" fill="${col[c]}" font-weight="${o.b?700:500}" text-anchor="${o.a||'start'}" style="--d:${d.toFixed(2)}s">${t}</text>`);d+=0.03},
+  mount(svg){svg.innerHTML=out.join('');for(const p of svg.querySelectorAll('path')){p.style.setProperty('--l',Math.ceil(p.getTotalLength()+2))}}
+ };
+}
+// sketch 1: baseline vs registry
+{
+ const S=Sk(7);
+ S.text(30,46,'1 · Baseline: the full key rides along in every transaction',32,'ink',{b:1});S.step(.2);
+ for(let i=0;i<3;i++){const y=80+i*92;
+  S.text(30,y+44,`Tx ${i+1}`,28);
+  S.rect(110,y,240,70,'red',{hatch:1});S.text(126,y+30,'SAME PUBLIC KEY',24,'red',{b:1});S.text(126,y+58,'1,312 bytes',23,'red');
+  S.rect(350,y,290,70);S.text(366,y+30,`SIGNATURE ${i+1}`,24,'ink',{b:1});S.text(366,y+58,'2,420 bytes',23);
+  S.rect(640,y,200,70);S.text(656,y+30,'OTHER FIELDS',24,'ink',{b:1});S.text(656,y+58,'call, nonce, …',23,'grey');
+ }
+ S.loop(230,207,140,146);
+ S.text(100,388,'the same 1,312 bytes, copied into every transaction',26,'red');S.step(.3);
+ S.text(30,438,'2 · Proposed: register once, reference after',32,'ink',{b:1});S.step(.2);
+ S.rect(30,490,260,110,'teal',{fill:'rgba(13,138,114,.10)'});S.text(50,530,'REGISTRY',28,'teal',{b:1});S.text(50,566,'key ID → public key',25,'teal');
+ S.text(30,632,'one authenticated registration',24,'teal');S.text(30,662,'private key stays in the wallet',24,'grey');
+ S.seg(290,545,350,545,'teal');S.seg(350,491,350,651,'teal');
+ for(let i=0;i<3;i++){const y=460+i*80;S.arrow(350,y+31,414,y+31,'teal');
+  S.rect(420,y,130,62,'teal',{fill:'rgba(13,138,114,.10)'});S.text(434,y+27,'KEY ID',23,'teal',{b:1});S.text(434,y+53,'32 bytes*',22,'teal');
+  S.rect(550,y,290,62);S.text(566,y+27,`SIGNATURE ${i+1}`,23,'ink',{b:1});S.text(566,y+53,'2,420 bytes',22);
+  S.rect(840,y,190,62);S.text(856,y+27,'OTHER FIELDS',23,'ink',{b:1});S.text(856,y+53,'call, nonce, …',22,'grey');
+ }
+ S.text(420,716,'A separate signature still authorises every transaction.',26,'ink',{b:1});
+ S.mount(document.getElementById('sk1'));
+}
+// sketch 2: process
+{
+ const S=Sk(21);
+ const steps=[['① Register',['store the key once,','bound to the account,','signed with that key'],'teal'],
+  ['② Transact',['tx carries the key ID','+ its own fresh','ML-DSA signature'],'ink'],
+  ['③ Look up',['runtime reads the','registered key','from state'],'teal'],
+  ['④ Verify',['check signature,','account binding','and nonce'],'ink'],
+  ['⑤ Execute',['only valid','transactions','change state'],'ink']];
+ steps.forEach(([h,ls,c],i)=>{const x=20+i*240;
+  S.rect(x,40,200,170,c,c==='teal'?{fill:'rgba(13,138,114,.08)'}:{});
+  S.text(x+16,82,h,30,c,{b:1});ls.forEach((l,k)=>S.text(x+16,122+k*30,l,24));
+  if(i<4)S.arrow(x+204,125,x+236,125);
+ });
+ S.step(.2);
+ S.arrow(600,214,600,316,'red');S.arrow(840,214,840,316,'red');
+ S.rect(330,320,620,200,'red',{fill:'rgba(207,63,44,.06)'});
+ S.text(352,362,'Reject before execution if…',30,'red',{b:1});
+ ['✗  the key ID is unknown','✗  the key isn’t bound to the sending account','✗  the signature is invalid','✗  the nonce was already used (replay)'].forEach((l,k)=>S.text(360,402+k*32,l,25,'red'));
+ S.text(30,300,'private key',25,'grey');S.text(30,328,'never leaves',25,'grey');S.text(30,356,'the wallet',25,'grey');
+ S.text(980,300,'entries are',25,'grey');S.text(980,328,'immutable for now;',25,'grey');S.text(980,356,'rotation = future work',25,'grey');
+ S.mount(document.getElementById('sk2'));
+}
+
+// break-even model
+{
+ const T0=3813,PK=1312;
+ const iRef=document.getElementById('iRef'),iR=document.getElementById('iR'),iD=document.getElementById('iD');
+ const svg=document.getElementById('beSvg'),fig=document.getElementById('beFig');
+ const n=v=>v.toLocaleString('en-US');
+ function draw(){
+  const ref=+iRef.value,R=+iR.value,D=+iD.value,T1=T0-PK+ref,dl=T0-T1,Nb=Math.floor((R+D)/dl)+1;
+  document.getElementById('vRef').textContent=ref+' B';document.getElementById('vR').textContent=n(R)+' B';document.getElementById('vD').textContent=n(D)+' B';
+  document.getElementById('beN').textContent='N ≥ '+Nb;
+  document.getElementById('beTxt').textContent=`Each later transaction saves ${n(dl)} B (T₁ = ${n(T1)} B), so ${n(R+D)} B of overhead is recovered after ${Nb} transactions with that key.`;
+  const W=fig.clientWidth,H=fig.clientHeight,m={l:W<520?42:58,r:14,t:16,b:40},Nmax=Math.max(20,Math.ceil(Nb*1.8));
+  const ymax=Math.max(Nmax*T0,R+D+Nmax*T1)*1.05,X=v=>m.l+v/Nmax*(W-m.l-m.r),Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+  let g='';const ty=5;
+  for(let i=0;i<=ty;i++){const v=ymax/ty*i;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${m.l-8}" y="${Y(v)+4}" fill="#9aa39e" font-size="15" text-anchor="end">${Math.round(v/1000)}k</text>`}
+  const xt=W<520?4:Nmax>30?10:5;
+  for(let v=0;v<=Nmax;v+=xt)g+=`<text x="${X(v)}" y="${H-m.b+20}" fill="#9aa39e" font-size="15" text-anchor="middle">${v}</text>`;
+  g+=`<text x="${W-m.r}" y="${H-4}" fill="#9aa39e" font-size="15" text-anchor="end">transactions using one key (N)</text>`;
+  g+=`<text x="${m.l}" y="${m.t-4}" fill="#9aa39e" font-size="15">bytes</text>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(Nmax)}" y2="${Y(Nmax*T0)}" stroke="#ff8a78" stroke-width="3"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(R+D)}" x2="${X(Nmax)}" y2="${Y(R+D+Nmax*T1)}" stroke="#b8f5d0" stroke-width="3"/>`;
+  const xc=(R+D)/dl;
+  g+=`<line x1="${X(xc)}" x2="${X(xc)}" y1="${m.t}" y2="${H-m.b}" stroke="#b8f5d0" stroke-dasharray="4 5" opacity=".6"/><circle cx="${X(xc)}" cy="${Y(xc*T0)}" r="7" fill="#b8f5d0"/>`;
+  const lx=X(Nmax*.62);
+  g+=`<text x="${lx}" y="${Y(Nmax*.62*T0)-12}" fill="#ff8a78" font-size="17" font-weight="600" text-anchor="end">Baseline N × T₀</text>`;
+  g+=`<text x="${lx}" y="${Y(R+D+Nmax*.62*T1)+24}" fill="#b8f5d0" font-size="17" font-weight="600">Registered R + D + N × T₁</text>`;
+  svg.innerHTML=g;
+ }
+ [iRef,iR,iD].forEach(i=>i.addEventListener('input',draw));
+ const ro=new ResizeObserver(draw);ro.observe(fig);
+}
+
+// three.js lattice backdrop
+const bg=document.getElementById('bg');
+let setCam=()=>{};
+if(window.THREE){
+ const r=new THREE.WebGLRenderer({canvas:bg,antialias:true,alpha:true});
+ r.setPixelRatio(Math.min(devicePixelRatio,2));
+ const sc=new THREE.Scene();sc.fog=new THREE.FogExp2(0x07090c,0.045);
+ const cam=new THREE.PerspectiveCamera(55,1,0.1,200);
+ const geo=new THREE.PlaneGeometry(64,40,56,34),base=geo.attributes.position.array.slice();
+ const wire=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x2c4a3d,wireframe:true,transparent:true,opacity:.55}));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xb8f5d0,size:.09,transparent:true,opacity:.9}));
+ const grp=new THREE.Group();grp.add(wire,pts);grp.rotation.x=-1.1;sc.add(grp);
+ const cams=[[0,2,16],[-6,4,14],[5,1.5,12],[0,7,15],[-4,2,11],[0,9,18],[3,9,18],[6,3,13],[-6,5,16],[0,3,10],[4,6,14],[-3,1.5,12],[0,5,20],[0,1,9]];
+ let tgt=new THREE.Vector3(...cams[0]),mx=0,my=0;
+ setCam=i=>tgt.set(...cams[i%cams.length]);
+ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ const size=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+ size();addEventListener('resize',size);
+ const p=geo.attributes.position;
+ const tick=t=>{t*=.001;
+  for(let i=0;i<p.count;i++){const x=base[i*3],y=base[i*3+1];p.array[i*3+2]=Math.sin(x*.28+t*.7)*Math.cos(y*.3+t*.5)*1.1+Math.sin((x+y)*.12+t*.3)*.8}
+  p.needsUpdate=true;
+  cam.position.lerp(new THREE.Vector3(tgt.x+mx*3,tgt.y-my*2,tgt.z),.035);cam.lookAt(0,0,0);
+  r.render(sc,cam);if(!RM)requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+}
+const glow=document.getElementById('glow');
+addEventListener('pointermove',e=>{glow.style.transform=`translate(${e.clientX-innerWidth/2}px,${e.clientY-innerHeight/2}px)`});
+
+// slide activation
+const prog=document.getElementById('prog');
+let drawnCap=false;
+const io=new IntersectionObserver(es=>{for(const e of es){
+ const s=e.target,i=slides.indexOf(s);
+ if(e.isIntersecting){
+  s.classList.add('on');cur=i;setCam(+s.dataset.cam);
+  bg.classList.toggle('dim',s.dataset.bg==='dim');
+  rail.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('a',k===i));
+  prog.style.width=((i+1)/slides.length*100)+'%';
+  count(s);
+  if(i===0)scramble();
+  if(s.querySelector('#capA')){capDraw('capA',27118,145,'#cfd6d2',300);capDraw('capB',1031,3813,'#ff8a78',300)}
+ }else s.classList.remove('on');
+}},{root:deck,threshold:.5});
+slides.forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
