@@ -90,7 +90,7 @@ p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--co
   <div>
    <div class="tags" data-r><span class="tag">Background</span></div>
    <h2 class="split">Quantum computers threaten the signatures that authorise every transaction</h2>
-   <p class="mute" data-r style="--d:.4s;margin-top:22px;max-width:52ch">Shor's algorithm breaks the discrete-log maths behind classical schemes like sr25519 and ECDSA. ML-DSA, standardised by NIST in FIPS 204, is a lattice-based replacement, but its keys and signatures are far larger.</p>
+   <p class="mute" data-r style="--d:.4s;margin-top:22px;max-width:52ch">Shor's algorithm [1] breaks the discrete-log maths behind classical schemes like sr25519 and ECDSA. ML-DSA, standardised by NIST in FIPS 204 [2], is a lattice-based replacement, but its keys and signatures are far larger.</p>
    <p class="scope" data-r style="--d:.6s">Scope: this work concerns <b>post-quantum transaction authentication</b>, not the security of the entire blockchain (consensus, networking and hashing are separate questions).</p>
   </div>
   <div data-r style="--d:.3s">
@@ -98,7 +98,7 @@ p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--co
     <div class="b" style="width:16px;height:16px;background:#cfd6d2"><span><strong>96 B</strong>sr25519<br>32 key + 64 sig</span></div>
     <div class="b" style="--d:.4s;width:min(100%,250px);aspect-ratio:1;background:linear-gradient(135deg,var(--coral),#ffb3a6)"><span><strong>3,732 B</strong>ML-DSA-44<br>1,312 key + 2,420 sig</span></div>
    </div>
-   <p class="src" style="margin-top:120px">Squares drawn to area. Key and signature sizes from the sr25519 scheme and FIPS 204.</p>
+   <p class="src" style="margin-top:120px">Squares drawn to area. Key and signature sizes from the sr25519 scheme and FIPS 204 [2].</p>
   </div>
  </div>
 </section>
@@ -124,7 +124,7 @@ p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--co
    <div class="bar" data-r style="--d:.2s"><label><span>sr25519 transaction</span><span><span data-count="145">0</span> B</span></label><div class="track"><div class="fill" style="--w:3.8%;background:#cfd6d2"></div></div></div>
    <div class="bar" data-r style="--d:.35s"><label><span>ML-DSA-44 transaction (public key included)</span><span class="coral"><span data-count="3813">0</span> B</span></label><div class="track"><div class="fill" style="--w:100%;--d:.3s;background:linear-gradient(90deg,var(--coral),#ffb3a6)"></div></div></div>
   </div>
-  <p class="src" data-r style="--d:.6s">Source: <i>Building Quantum-Resilient Blockchains with ML-DSA Digital Signature Integration</i>. The authors note their ML-DSA transactions include the public key and flag key handling as an area for improvement.</p>
+  <p class="src" data-r style="--d:.6s">Source: [3] <i>Building Quantum-Resilient Blockchains with ML-DSA Digital Signature Integration</i>. The authors note their ML-DSA transactions include the public key and flag key handling as an area for improvement.</p>
  </div>
 </section>
 
@@ -143,7 +143,7 @@ p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--co
    <div><canvas id="capA" width="720" height="620"></canvas><h3><span>sr25519</span><span><span data-count="27118">0</span></span></h3></div>
    <div><canvas id="capB" width="720" height="620"></canvas><h3><span class="coral">ML-DSA-44</span><span class="coral"><span data-count="1031">0</span></span></h3></div>
   </div>
-  <p class="src" data-r style="--d:.5s">Each box is the same block space. Each little square is one transaction, drawn to its size in bytes. Budget ÷ size only: real throughput also depends on verification time and block weight, which this thesis will measure separately.</p>
+  <p class="src" data-r style="--d:.5s">Source: [3]. Each box is the same block space. Each little square is one transaction, drawn to its size in bytes. Budget ÷ size only: real throughput also depends on verification time and block weight, which this thesis will measure separately.</p>
  </div>
 </section>
 
@@ -180,6 +180,80 @@ p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--co
    <div class="legend"><span><i style="background:var(--coral)"></i>public key 1,312 B</span><span><i style="background:#3b4448"></i>signature 2,420 B</span><span><i style="background:#7c878c"></i>everything else ≈ 81 B</span></div>
    <p class="src">Split derived from the published 3,813 B and FIPS 204 sizes; the exact field layout will be confirmed by inspecting the SCALE encoding.</p>
   </div>
+ </div>
+</section>
+
+<!-- RELATED WORKS -->
+<style>
+.rw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+.rw .card{display:flex;flex-direction:column;gap:12px;padding:26px}
+.rw h3{font-size:24px}
+.rw p{font-size:17px;color:var(--mute)}
+.rw .lim{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);color:var(--ink);font-size:16px}
+.rw .lim b{color:var(--coral);font-weight:600}
+.cite{font:600 15px Inter;color:#9fd3ff}
+</style>
+<section class="slide" data-cam="9" data-title="Closely related works">
+ <div class="in">
+  <div class="tags" data-r><span class="tag pub">Literature · published work, not reproduced</span></div>
+  <h2 class="split">Closely related works</h2>
+  <div class="rw">
+   <div class="card" data-r style="--d:.25s"><span class="cite">[3] Saviozzi et al., 2026 · starting paper</span><h3>ML-DSA integrated into Substrate</h3><p>Integrates ML-DSA into a Substrate transaction flow and compares it with classical signatures at blockchain level, not as isolated primitives.</p><p class="lim"><b>Limitation</b> Each ML-DSA transaction carries its full public key; key handling is named as an area for improvement.</p></div>
+   <div class="card" data-r style="--d:.4s"><span class="cite">[4] Wang et al., 2026</span><h3>Registered keys in a UTXO chain</h3><p>A Dilithium-Prime blockchain that stores public keys in special Pubkey-type UTXOs and references them later. Also regenerates private keys from stored seeds.</p><p class="lim"><b>Limitation</b> Uses a Dilithium variant and a UTXO model, not standardised ML-DSA in an account-based runtime.</p></div>
+   <div class="card" data-r style="--d:.55s"><span class="cite">[5] Mikhaiel &amp; Ghadafi, 2026</span><h3>Storage and ledger growth compared</h3><p>Benchmarks ECDSA, ML-DSA-44/65/87, Falcon, SLH-DSA and hybrids in a simulated chain, and projects ledger growth for major blockchains.</p><p class="lim"><b>Limitation</b> Every transaction carries its keys; key registration and state lookup are not evaluated.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- RESEARCH GAP -->
+<style>
+.gt{width:100%;border-collapse:separate;border-spacing:0;margin-top:28px;font-size:18px}
+.gt th,.gt td{padding:14px 16px;text-align:center;border-bottom:1px solid var(--line)}
+.gt th{font:600 16px Inter;color:var(--mute);vertical-align:bottom}
+.gt th:first-child,.gt td:first-child{text-align:left;color:var(--ink);font-weight:500}
+.gt .me{background:rgba(184,245,208,.07);border-left:1px solid rgba(184,245,208,.35);border-right:1px solid rgba(184,245,208,.35)}
+.gt th.me{color:var(--mint);border-top:1px solid rgba(184,245,208,.35);border-radius:12px 12px 0 0}
+.gt tr:last-child .me{border-bottom:1px solid rgba(184,245,208,.35)}
+.y,.n{font:700 34px Inter;display:block;line-height:1}.y{color:var(--mint)}.n{color:var(--coral)}
+.gt small{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.gap{margin-top:26px;padding:20px 24px;border-radius:16px;border:1px solid rgba(184,245,208,.4);background:rgba(184,245,208,.06);font-size:20px;line-height:1.45}
+.gap b{color:var(--mint)}
+</style>
+<section class="slide" data-cam="10" data-title="Research gap">
+ <div class="in">
+  <div class="tags" data-r><span class="tag">Research gap</span></div>
+  <h2 class="split">Each piece exists separately. No reviewed work brings them together</h2>
+  <table class="gt" data-r style="--d:.3s">
+   <thead><tr><th></th><th>[3] Saviozzi et al.</th><th>[4] Wang et al.</th><th>[5] Mikhaiel &amp; Ghadafi</th><th class="me">This thesis (proposed)</th></tr></thead>
+   <tbody>
+    <tr><td>Standardised ML-DSA (FIPS 204)</td><td><span class="y">✓</span></td><td><span class="n">✗</span><small>Dilithium-Prime</small></td><td><span class="y">✓</span></td><td class="me"><span class="y">✓</span><small>ML-DSA-44</small></td></tr>
+    <tr><td>Account-based Substrate runtime</td><td><span class="y">✓</span></td><td><span class="n">✗</span><small>UTXO model</small></td><td><span class="n">✗</span><small>simulated chain</small></td><td class="me"><span class="y">✓</span></td></tr>
+    <tr><td>Public key registered once, then referenced</td><td><span class="n">✗</span><small>key in every tx</small></td><td><span class="y">✓</span></td><td><span class="n">✗</span><small>key in every tx</small></td><td class="me"><span class="y">✓</span></td></tr>
+   </tbody>
+  </table>
+  <p class="gap" data-r style="--d:.5s"><b>Gap:</b> among the works reviewed, none evaluates public-key registration for standardised ML-DSA-44 in an account-based Substrate runtime, or measures when reuse savings outweigh registration, current-state and lookup costs.</p>
+ </div>
+</section>
+
+<!-- RESEARCH QUESTIONS -->
+<style>
+.rq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:30px}
+.rq .card{padding:30px;display:flex;flex-direction:column}
+.rq .n{font:700 64px/1 "Space Grotesk";color:var(--mint);display:flex;align-items:baseline;gap:16px}
+.rq .n span{font:600 22px Inter;color:var(--ink);padding:6px 14px;border-radius:99px;border:1px solid rgba(184,245,208,.35)}
+.rq p{font-size:22px;margin-top:16px}
+.rq .m{font-size:16px;color:var(--mute);margin-top:auto;padding-top:20px}
+.rq .m b{color:var(--ink);font-weight:600}
+</style>
+<section class="slide" data-cam="8" data-title="Research questions">
+ <div class="in">
+  <div class="tags" data-r><span class="tag plan">Research questions · to be answered in term 2</span></div>
+  <h2 class="split">Two questions that address the gap</h2>
+  <div class="rq">
+   <div class="card" data-r style="--d:.3s"><div class="n">RQ1<span>Storage</span></div><p>Under what reuse frequency does registering an ML-DSA-44 public key reduce combined ledger and current-state storage, compared with including the full key in every transaction?</p><p class="m"><b>Measured by</b> encoded transaction size, registration overhead, ledger growth, incremental state, physical database growth</p></div>
+   <div class="card" data-r style="--d:.45s"><div class="n">RQ2<span>Performance</span></div><p>How does retrieving registered public keys from runtime state affect verification cost, block capacity and throughput as the registry grows?</p><p class="m"><b>Measured by</b> lookup and verification latency, runtime weight, transactions per block, sustained throughput, finality</p></div>
+  </div>
+  <p class="src" data-r style="--d:.6s">Reuse frequency = the number of transactions using one registered key over the evaluation period, not transactions per second.</p>
  </div>
 </section>
 
@@ -267,45 +341,7 @@ p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--co
  </div>
 </section>
 
-<!-- 9 RQ -->
-<style>
-.rq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:30px}
-.rq .card{padding:30px}
-.rq .n{font:700 64px/1 "Space Grotesk";color:var(--mint);opacity:.9}
-.rq p{font-size:22px;margin-top:16px}
 
-</style>
-<section class="slide" data-cam="8" data-title="Research questions">
- <div class="in">
-  <div class="tags" data-r><span class="tag">Research questions</span></div>
-  <h2 class="split">Two questions this thesis will answer with measurements</h2>
-  <div class="rq">
-   <div class="card" data-r style="--d:.3s"><div class="n">RQ1</div><p>Under what transaction-frequency conditions does public-key registration reduce overall storage compared with including the full key in every transaction?</p></div>
-   <div class="card" data-r style="--d:.45s"><div class="n">RQ2</div><p>How does retrieving registered public keys affect verification cost, block capacity and blockchain performance as the registry grows?</p></div>
-  </div>
-  <p class="src" data-r style="--d:.6s">"Transaction frequency" means the number of transactions using a registered key over the evaluation period, not transactions per second.</p>
- </div>
-</section>
-
-<!-- 10 RELATED -->
-<style>
-.rel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
-.rel .card h3{margin:10px 0}
-.rel .card p{font-size:15px;color:var(--mute)}
-.rel .me{border-color:rgba(184,245,208,.45);background:rgba(184,245,208,.06)}
-
-</style>
-<section class="slide" data-cam="9" data-title="Related work">
- <div class="in">
-  <div class="tags" data-r><span class="tag">Related work and contribution</span></div>
-  <h2 class="split">Key reuse isn't new. Measuring when it pays off is the contribution</h2>
-  <div class="rel">
-   <div class="card" data-r style="--d:.25s"><span class="tag pub">Starting paper</span><h3>ML-DSA in Substrate</h3><p>Integrates ML-DSA into a Substrate chain and reports transaction sizes and capacity. Includes the public key in each transaction and names key handling as future work.</p></div>
-   <div class="card" data-r style="--d:.4s"><span class="tag pub">Prior work</span><h3>Dilithium-Prime key storage</h3><p>Already reuses public keys through special Pubkey-type UTXOs, and explores private-key seed storage (out of scope here).</p></div>
-   <div class="card me" data-r style="--d:.55s"><span class="tag plan">This thesis</span><h3>A controlled evaluation</h3><p>ML-DSA-44 in an account-based Substrate runtime: reuse frequency, registration overhead, incremental state and lookup cost, against an identical baseline.</p></div>
-  </div>
- </div>
-</section>
 
 <!-- 11 EXPERIMENTS -->
 <style>
@@ -387,6 +423,26 @@ p{margin:0}.mute{color:var(--mute)}.mint{color:var(--mint)}.coral{color:var(--co
    <div class="st"><b>Evaluate</b><span>Identical workloads, both designs</span></div>
   </div>
   <p class="src">First three steps are immediate next actions. Implementation starting point: <a href="https://github.com/singhraman84" style="color:var(--mint)">github.com/singhraman84</a></p>
+ </div>
+</section>
+
+<!-- REFERENCES -->
+<style>
+.refs{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:18px;counter-reset:r}
+.refs li{display:grid;grid-template-columns:52px minmax(0,1fr);font-size:18px;line-height:1.5;color:var(--mute)}
+.refs li::before{counter-increment:r;content:"[" counter(r) "]";font:700 18px "Space Grotesk";color:var(--mint)}
+.refs i{color:var(--ink)}
+</style>
+<section class="slide" data-cam="12" data-title="References">
+ <div class="in">
+  <h2 class="split">References</h2>
+  <ol class="refs" data-r style="--d:.3s">
+   <li><span>P. W. Shor, “Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer,” <i>SIAM Journal on Computing</i>, vol. 26, no. 5, pp. 1484–1509, 1997, doi: 10.1137/S0097539795293172.</span></li>
+   <li><span>National Institute of Standards and Technology, <i>Module-Lattice-Based Digital Signature Standard</i>, FIPS 204, 2024, doi: 10.6028/NIST.FIPS.204.</span></li>
+   <li><span>B. Saviozzi, R. Singh, A. Lele, and H. Tewari, “Building quantum-resilient blockchains with ML-DSA digital signature integration,” presented at the <i>62nd Asia Pacific Advanced Network Meeting (APAN62)</i>, Auckland, New Zealand, Aug. 2026.</span></li>
+   <li><span>Y. Wang, D. Xia, M. Chen, Y. Dong, and Y. Zhao, “Lattice-based signature blockchain design and key storage optimization,” <i>Blockchain: Research and Applications</i>, art. no. 100515, 2026, doi: 10.1016/j.bcra.2026.100515.</span></li>
+   <li><span>A. Mikhaiel and E. Ghadafi, “Evaluating post-quantum and hybrid signatures for blockchains: Performance, storage and ledger growth,” arXiv:2611.34229, Nov. 2026.</span></li>
+  </ol>
  </div>
 </section>
 
